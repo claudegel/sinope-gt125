@@ -24,7 +24,7 @@ and load controllers. It also supports some devices made by [Ouellet](http://www
 - [Prerequisite](#prerequisite)
 - [Installation](#installation)
 - [Configuration](#configuration)
-- [First_run](#first-run)
+- [First run](#first-run)
 - [Devices discovery](#devices-discovery)
 - [Custom services](#custom-services)
 - [Troubleshooting](#troubleshooting)
