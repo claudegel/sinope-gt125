@@ -18,6 +18,8 @@ Here is a custom component to suport [Sinopé technologies](http://sinopetech.co
 via a direct connection to the GT125 gateway from Sinopé Technologies to interact with their smart devices like thermostats, light switches/dimmers 
 and load controllers. It also supports some devices made by [Ouellet](http://www.ouellet.com/en-ca/products/thermostats-and-controls/neviweb%C2%AE-wireless-communication-controls.aspx).
 
+Report a problem or suggest an improvement: [Open an issue](https://github.com/claudegel/sinope-gt125/issues/new/choose)
+
 ## Table of contents
 
 - [Supported devices](#supported-devices)
