@@ -18,6 +18,24 @@ Here is a custom component to suport [Sinopé technologies](http://sinopetech.co
 via a direct connection to the GT125 gateway from Sinopé Technologies to interact with their smart devices like thermostats, light switches/dimmers 
 and load controllers. It also supports some devices made by [Ouellet](http://www.ouellet.com/en-ca/products/thermostats-and-controls/neviweb%C2%AE-wireless-communication-controls.aspx).
 
+## Table of contents
+
+- [Supported devices](#supported-devices)
+- [Prerequisite](#prerequisite)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [First_run](#first-run)
+- [Devices discovery](#devices-discovery)
+- [Custom services](#custom-services)
+- [Troubleshooting](#troubleshooting)
+- [Outside temperature](#outside-temperature)
+- [Customization](#customization)
+- [Floorplan](#floorplan)
+- [Current Limitations](#current-limitations)
+- [TO DO](#to-do)
+- [Contributing](#contributing)
+
+
 ## Supported Devices
 Here is a list of currently supported devices. Basically, it's everything that can be added in Neviweb.
 - Thermostats
@@ -48,7 +66,8 @@ There are two custom component giving you the choice to manage your devices via 
 
 You need to install only one of them but both can be used at the same time on HA.
 
-## Installation (see [GT125_connect.md](custom_components/GT125_connect.md) for more specific info)
+## Installation 
+### (see [GT125_connect.md](custom_components/GT125_connect.md) for more specific info)
 There are two methods to install this custom component:
 - via Home Assistant Marketplace (prefered method):
   - Install 'Sinope GT125' from the store, and use the configuration.yaml example below.
@@ -194,7 +213,8 @@ Add thoses lines to your `configuration.yaml` file
    ```
 This will set default log level to warning for all your components, except for Sinope which will display more detailed messages.
 
-## Sending outside temperature to thermostats
+## Outside temperature
+### Sending outside temperature to thermostats
 
 Before using this service you must set the second display setting for each thermostats you want outdoor temperature to be displayed. This is done via dev tool only once with service sinope.set_second_display.
 After you just need to create and automation that will send that outside temperature to your thermostats every hour or more frequently is you wish.
@@ -260,7 +280,3 @@ My floorplan was created with inkscape and I use the same icon used for thermost
 
 ## Contributing
 You see something wrong or something that could be improved? Don't hesitate to fork me and send me pull requests.
-
-## Buy me a coffee
-If you want to make donation as appreciation of my work, you can do so via PayPal. Thank you!
-[![Support via PayPal](https://cdn.rawgit.com/twolfson/paypal-github-button/1.0.0/dist/button.svg)](https://www.paypal.me/phytoressources/)
