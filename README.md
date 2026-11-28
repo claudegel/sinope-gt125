@@ -222,7 +222,7 @@ The temperature must be sent at least onece per hour or thermostat will revert t
 Automation example:
 ```yaml
 #################################
-###       Send outside temperature to thermostats
+### Send outside temperature to thermostats
 #################################
   - id: hourly outside temp
     alias: send outside temperature
