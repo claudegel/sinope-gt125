@@ -1,4 +1,5 @@
 ## Home Assistant Sinope-gt125 Custom Components
+
 [🇫🇷 Version anglaise](../README.md)
 > 💛 **Vous aimez cette integration?**  
 > Si vous voulez supporter son développement, vous pouvez contribuer ici:
@@ -13,13 +14,13 @@ Si vous utilisez déjà ce `custom_component`, effectuez une sauvegarde de votre
 Le fichier `devices.json` sera supprimé. Vous devrez copier les données de vos appareils dans `config/.storage/sinope_devices.json` après la 
 première exécution de `device.py` (voir ci-dessous).
 
-Signaler un problème ou proposer une amélioration : [Créer une issue](https://github.com/claudegel/sinope-gt125/issues/new/choose)
-
-# Home Assistant Sinope Custom Components (sinope-gt125)
-
-Voici un composant personnalisé permettant de prendre en charge les appareils Miwi de [Sinopé Technologies](http://sinopetech.com/) dans [Home Assistant](http://www.home-assistant.io). 
+Composant personnalisé permettant de prendre en charge les appareils Miwi de [Sinopé Technologies](http://sinopetech.com/) dans [Home Assistant](http://www.home-assistant.io). 
 Il établit une connexion directe avec la passerelle GT125 de Sinopé Technologies, permettant ainsi d'interagir avec leurs appareils intelligents Miwi, tels que les thermostats, les interrupteurs/variateurs d'éclairage 
 et les contrôleurs de charge. Il prend également en charge certains appareils fabriqués par [Ouellet](http://www.ouellet.com/en-ca/products/thermostats-and-controls/neviweb%C2%AE-wireless-communication-controls.aspx).
+
+## Issue
+
+Signaler un problème ou proposer une amélioration : [Créer une issue](https://github.com/claudegel/sinope-gt125/issues/new/choose)
 
 ## Table of contents
 
