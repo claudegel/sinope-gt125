@@ -258,7 +258,7 @@ For type picture-elements:
 ```yaml
 type: picture-elements
 elements:
-  - entity: climate.neviweb130_climate_salon
+  - entity: climate.sinope_climate_salon
     type: image
     image: /local/heat-0.png
     card_mod:
@@ -291,7 +291,7 @@ For type Entities:
 ```yaml
 type: entities
 entities:
-  - entity: climate.neviweb130_climate_salon
+  - entity: climate.sinope_climate_salon
     card_mod:
       style:
         hui-generic-entity-row $ state-badge $: |
