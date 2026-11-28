@@ -302,28 +302,80 @@ Exemple d'automatisation :
    qui vous indique la température locale.
    
 ## Customization
-Installez le composant personnalisé [Custom-Ui](https://github.com/Mariusthvdb/custom-ui) via le Marketplace et ajoutez ce qui suit à votre code :
+Maintenant que [Custom-Ui](https://github.com/Mariusthvdb/custom-ui) devient obsolète. Vous pouvez utiliser une Mod-card à la place.
+Cela peut être installé via le Home Assistant Marketplace :
 
-Icônes pour le niveau de chaleur : créez un dossier nommé « www » dans le répertoire racine « .homeassistant/www ».
-Copiez les six icônes. Vous les trouverez dans le dossier local/www.
-N’hésitez pas à améliorer mes icônes et tenez-moi au courant. (Voir icon_view2.png)
+Icônes pour le niveau de chaleur : créez un dossier nommé « www » dans le répertoire racine « config/www ».
+Copiez-y les six icônes. Vous pouvez les trouver sous « local/www ».
+N'hésitez pas à améliorer mes icônes et à m'en faire part. (Voir « icon_view2.png »)
 
-Pour chaque thermostat, ajoutez ce code dans `customize.yaml`
+Pour chaque thermostat, ajoutez ce code dans Lovelace.
+
+Pour le type picture-elements :
+
 ```yaml
-climate.sinope_climate_thermostat_name:
-  templates:
-    entity_picture: >
-      if (attributes.heat_level < 1) return '/local/heat-0.png';
-      if (attributes.heat_level < 21) return '/local/heat-1.png';
-      if (attributes.heat_level < 41) return '/local/heat-2.png';
-      if (attributes.heat_level < 61) return '/local/heat-3.png';
-      if (attributes.heat_level < 81) return '/local/heat-4.png';
-      return '/local/heat-5.png';
- ```  
- Dans `configuration.yaml`, ajoutez ceci
+type: picture-elements
+elements:
+  - entity: climate.neviweb130_climate_salon
+    type: image
+    image: /local/heat-0.png
+    card_mod:
+      style:
+        hui-image $: |
+          #image {
+            {% set power = state_attr(config.entity, 'heat_level')|int(0) %}
+            {% if power < 1 %}
+              content: url(/local/heat-0.png)
+            {% elif power < 21 %}
+              content: url(/local/heat-1.png)
+            {% elif power < 41 %}
+              content: url(/local/heat-2.png)
+            {% elif power < 61 %}
+              content: url(/local/heat-3.png)
+            {% elif power < 81 %}
+              content: url(/local/heat-4.png)
+            {% else %}
+              content: url(/local/heat-5.png)
+            {% endif %};
+          }
+    state_color: false
+    style:
+      transform: translate(-50%,-50%) scale(0.25, 0.25)
+      left: 26%
+      top: 15%
+
+
+Pour le type Entités :
 ```yaml
-customize: !include customize.yaml
-``` 
+type: entities
+entities:
+  - entity: climate.neviweb130_climate_salon
+    card_mod:
+      style:
+        hui-generic-entity-row $ state-badge $: |
+          ha-state-icon {
+            display: none; 
+          }
+        hui-generic-entity-row $: |
+          state-badge {
+            background-image: 
+
+            {% set power = state_attr(config.entity, 'heat_level')|int(0) %}
+            {% if power < 1 %}
+              url(/local/heat-0.png)
+            {% elif power < 21 %}
+              url(/local/heat-1.png)
+            {% elif power < 41 %}
+              url(/local/heat-2.png)
+            {% elif power < 61 %}
+              url(/local/heat-3.png)
+            {% elif power < 81 %}
+              url(/local/heat-4.png)
+            {% else %}
+              url(/local/heat-5.png)
+            {% endif %};
+          }
+```
 ## Plan étage
 
 Dans le répertoire www/floorplan, vous trouverez des indications sur la manière d'ajouter des appareils Sinopé à votre plan, accompagnées 
