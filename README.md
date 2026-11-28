@@ -242,28 +242,81 @@ Automation example:
    you can use any temperature provider; Openweathermap, Environment canada, even an ouside sensor that give you your local temperature.
    
 ## Customization
-Install  [Custom-Ui](https://github.com/Mariusthvdb/custom-ui) custom_component via Marketplace and add the following in your code:
+As  [Custom-Ui](https://github.com/Mariusthvdb/custom-ui) is becoming deprecated. You can use Mod-card instead. 
+This can be installed via Home Assistant Marketplace:
 
 Icons for heat level: create folder www in the root folder .homeassistant/www
 copy the six icons there. You can find them under local/www
 feel free to improve my icons and let me know. (See icon_view2.png)
 
-For each thermostat add this code in `customize.yaml`
+For each thermostat add this code in Lovelace
+
+For type picture-elements:
+
 ```yaml
-climate.sinope_climate_thermostat_name:
-  templates:
-    entity_picture: >
-      if (attributes.heat_level < 1) return '/local/heat-0.png';
-      if (attributes.heat_level < 21) return '/local/heat-1.png';
-      if (attributes.heat_level < 41) return '/local/heat-2.png';
-      if (attributes.heat_level < 61) return '/local/heat-3.png';
-      if (attributes.heat_level < 81) return '/local/heat-4.png';
-      return '/local/heat-5.png';
- ```  
- In `configuration.yaml` add this
+type: picture-elements
+elements:
+  - entity: climate.neviweb130_climate_salon
+    type: image
+    image: /local/heat-0.png
+    card_mod:
+      style:
+        hui-image $: |
+          #image {
+            {% set power = state_attr(config.entity, 'heat_level')|int(0) %}
+            {% if power < 1 %}
+              content: url(/local/heat-0.png)
+            {% elif power < 21 %}
+              content: url(/local/heat-1.png)
+            {% elif power < 41 %}
+              content: url(/local/heat-2.png)
+            {% elif power < 61 %}
+              content: url(/local/heat-3.png)
+            {% elif power < 81 %}
+              content: url(/local/heat-4.png)
+            {% else %}
+              content: url(/local/heat-5.png)
+            {% endif %};
+          }
+    state_color: false
+    style:
+      transform: translate(-50%,-50%) scale(0.25, 0.25)
+      left: 26%
+      top: 15%
+
+
+For type Entities:
 ```yaml
-customize: !include customize.yaml
-``` 
+type: entities
+entities:
+  - entity: climate.neviweb130_climate_salon
+    card_mod:
+      style:
+        hui-generic-entity-row $ state-badge $: |
+          ha-state-icon {
+            display: none; 
+          }
+        hui-generic-entity-row $: |
+          state-badge {
+            background-image: 
+
+            {% set power = state_attr(config.entity, 'heat_level')|int(0) %}
+            {% if power < 1 %}
+              url(/local/heat-0.png)
+            {% elif power < 21 %}
+              url(/local/heat-1.png)
+            {% elif power < 41 %}
+              url(/local/heat-2.png)
+            {% elif power < 61 %}
+              url(/local/heat-3.png)
+            {% elif power < 81 %}
+              url(/local/heat-4.png)
+            {% else %}
+              url(/local/heat-5.png)
+            {% endif %};
+          }
+```
+
 ## Floorplan
 
 Under www/floorplan you will find what can be done to add Sinopé devices in your floorplan with the icons you need in svg format.
