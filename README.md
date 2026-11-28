@@ -247,7 +247,7 @@ This can be installed via Home Assistant Marketplace:
 
 Icons for heat level: create folder www in the root folder config/www
 copy the six icons there. You can find them under local/www
-feel free to improve my icons and let me know. (See icon_view2.png)
+feel free to improve my icons and let me know. (See [example](https://github.com/claudegel/sinope-gt125/icon_view2.png))
 
 For each thermostat add this code in Lovelace
 
