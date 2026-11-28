@@ -21,6 +21,23 @@ Voici un composant personnalisé permettant de prendre en charge les appareils M
 Il établit une connexion directe avec la passerelle GT125 de Sinopé Technologies, permettant ainsi d'interagir avec leurs appareils intelligents Miwi, tels que les thermostats, les interrupteurs/variateurs d'éclairage 
 et les contrôleurs de charge. Il prend également en charge certains appareils fabriqués par [Ouellet](http://www.ouellet.com/en-ca/products/thermostats-and-controls/neviweb%C2%AE-wireless-communication-controls.aspx).
 
+## Table of contents
+
+- [Appareils pris en charge](#appareils-pris-en-charge)
+- [Condition préalable](#condition-préalable)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Première exécution](#première-exécution)
+- [Découverte des appareils](#découverte-des-appareils)
+- [Services personnalisés](#services-personnalisés)
+- [Dépannage](#dépannage)
+- [Température extérieure](#température-extérieure)
+- [Customization](#customization)
+- [Plan étage](#plan-étage)
+- [Limites actuelles](#limites-actuelles)
+- [A FAIRE](#a-faire)
+- [Contribution](#contribution)
+
 ## Appareils pris en charge
 Voici la liste des appareils actuellement pris en charge. En somme, il s’agit de tout ce qui peut être ajouté dans Neviweb (appareils Miwi).
 - Thermostats
@@ -52,7 +69,8 @@ Il existe deux composants personnalisés qui vous offrent le choix de gérer vos
 
 Il suffit d'en installer un seul, mais les deux peuvent être utilisés simultanément sur HA.
 
-## Installation (voir [GT125_connect.md](custom_components/GT125_connect.md) pour des informations plus précises)
+## Installation
+### (voir [GT125_connect.md](custom_components/GT125_connect.md) pour des informations plus précises)
 Il existe deux méthodes pour installer ce composant personnalisé :
 - via le Home Assistant Marketplace (méthode privilégiée) :
   - Installez « Sinope GT125 » depuis la boutique et utilisez l'exemple de configuration.yaml ci-dessous.
@@ -253,7 +271,8 @@ Ajoutez ces lignes à votre fichier `configuration.yaml`
 Cela définira le niveau de journalisation par défaut sur « warning » pour l'ensemble de vos composants, à l'exception de Sinope, qui affichera des 
 messages plus détaillés.
 
-## Transmission de la température extérieure aux thermostats
+## Température extérieure
+### Transmission de la température extérieure aux thermostats
 
 Avant d'utiliser ce service, vous devez configurer le paramètre du second affichage pour chaque thermostat sur lequel vous souhaitez voir apparaître 
 la température extérieure. Cette opération s'effectue une seule fois via les outils de développement (dev tools), en utilisant le service `sinope.set_second_display`.
@@ -304,7 +323,7 @@ climate.sinope_climate_thermostat_name:
 ```yaml
 customize: !include customize.yaml
 ``` 
-## Plan d'étage
+## Plan étage
 
 Dans le répertoire www/floorplan, vous trouverez des indications sur la manière d'ajouter des appareils Sinopé à votre plan, accompagnées 
 des icônes nécessaires au format SVG.
@@ -320,7 +339,7 @@ Mon plan a été créé avec Inkscape et j'utilise la même icône que celle emp
   situé dans le coin supérieur droit de la carte. Une fenêtre s'ouvrira alors, dans laquelle vous trouverez, tout en bas, l'interrupteur
   permettant d'activer le mode « absence ».
 
-## FAIRE
+## A FAIRE
 - Documenter les services disponibles pour chaque plateforme, ainsi que les attributs associés.
 - Étudier la possibilité de configurer automatiquement, dans HA, des capteurs qui rapporteront les états d'un attribut spécifique d'un appareil
   (par exemple, la puissance consommée par un interrupteur).
