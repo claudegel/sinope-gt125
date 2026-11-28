@@ -307,7 +307,7 @@ Cela peut être installé via le Home Assistant Marketplace :
 
 Icônes pour le niveau de chaleur : créez un dossier nommé « www » dans le répertoire racine « config/www ».
 Copiez-y les six icônes. Vous pouvez les trouver sous « local/www ».
-N'hésitez pas à améliorer mes icônes et à m'en faire part. (Voir « icon_view2.png »)
+N'hésitez pas à améliorer mes icônes et à m'en faire part. ![](https://github.com/claudegel/sinope-gt125/blob/master/icon_view2.png?raw=true "Example")
 
 Pour chaque thermostat, ajoutez ce code dans Lovelace.
 
