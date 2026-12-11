@@ -147,7 +147,7 @@ async def async_setup_platform(
     async with aiofiles.open(CONF_file) as f:
         async for line in f:
             dev_list.append(json.loads(line))         
-    await f.close()
+
     i = 2
     tot = len(dev_list)
     entities = []
@@ -172,7 +172,7 @@ async def async_setup_platform(
         async with aiofiles.open(CONF_file_2) as g:
             async for line in g:
                 dev_list_2.append(json.loads(line))         
-        await g.close()
+
         i = 2
         tot2 = len(dev_list_2)
         for a in dev_list_2:
@@ -192,21 +192,8 @@ async def async_setup_platform(
 
     async_add_entities(entities)
 
-    async def _refresh_entities_initially() -> None:
-        """Refresh entities one by one after startup, without blocking setup."""
-        for entity in entities:
-            if hass.is_stopping:
-                return
-            try:
-                await entity.async_device_update()
-                entity.async_write_ha_state()
-            except Exception:  # noqa: BLE001 - one bad device must not abort the sweep
-                _LOGGER.warning("Initial refresh failed for %s", entity.name)
-
-    hass.async_create_task(_refresh_entities_initially())
-
     def set_light_keypad_lock_service(service):
-        """ lock/unlock keypad device"""
+        """Lock/unlock keypad device."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for light in entities:
@@ -217,7 +204,7 @@ async def async_setup_platform(
                 break
 
     def set_light_event_timer_service(service):
-        """ lock/unlock keypad device"""
+        """Lock/unlock keypad device."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for light in entities:
@@ -228,7 +215,7 @@ async def async_setup_platform(
                 break
 
     def set_led_indicator_service(service):
-        """ lock/unlock keypad device"""
+        """Lock/unlock keypad device."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for light in entities:
@@ -239,7 +226,7 @@ async def async_setup_platform(
                 break
 
     def set_light_basic_data_service(service):
-        """Set to outside or setpoint temperature display"""
+        """Set to outside or setpoint temperature display."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for light in entities:
@@ -306,7 +293,13 @@ class SinopeLight(LightEntity):
         self._led_off = None
         self._is_dimmable = int(device_type) in DEVICE_TYPE_DIMMER
         _LOGGER.debug("Setting up %s: %s", self._name, self._id)
-        
+
+    async def async_added_to_hass(self) -> None:
+        """Run when entity about to be added to hass."""
+        await super().async_added_to_hass()
+        _LOGGER.debug("Entity %s (%s) added to HA, scheduling initial refresh", self._name, self._id)
+        self.async_schedule_update_ha_state(force_refresh=True)
+
     def update(self):
         """Get the latest data from Sinope and update the state."""
         start = time.time()
@@ -353,11 +346,6 @@ class SinopeLight(LightEntity):
     def unique_id(self):
         """Return unique ID based on Sinope device ID."""
         return self._id
-
-    @property
-    def device_class(self):
-        """Return HA device class."""
-        return "light"
 
     @property
     def name(self):
@@ -424,7 +412,10 @@ class SinopeLight(LightEntity):
         elif self._is_dimmable:
             brightness_pct = 101 # Sets the light to last known brightness.
         self._client.set_brightness(self._server, self._id, brightness_pct)
-        self._brightness_pct = brightness_pct
+        if brightness_pct <= 100:
+            self._brightness_pct = brightness_pct
+        elif not self._brightness_pct:
+            self._brightness_pct = 100
 
     def turn_off(self, **kwargs):
         """ Turn the light off. """

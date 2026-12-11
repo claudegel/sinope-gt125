@@ -116,7 +116,7 @@ def setup(hass, hass_config) -> bool:
     hass.data[DATA_DOMAIN] = data
 
     global CONFDIR
-    CONFDIR = "/config/.storage/"
+    CONFDIR = hass.config.path(".storage/")
 
     _LOGGER.debug("Setting config location to: %s", CONFDIR)
 
@@ -131,7 +131,7 @@ def setup(hass, hass_config) -> bool:
     if len(hass_config[DOMAIN].get(CONF_API_KEY)) != 16:
         _LOGGER.debug("Error in configuration parameters for api_key, the lenght is incorrect.")
     if hass_config[DOMAIN].get(CONF_ID_2) is not None:
-        if len(hass_config[DOMAIN].get(CONF_ID_2)) != 16:
+        if len(hass_config[DOMAIN].get(CONF_API_KEY_2)) != 16:
             _LOGGER.debug("Error in configuration parameters for api_key2, the lenght is incorrect.")
         if len(hass_config[DOMAIN].get(CONF_ID_2)) != 16:
             _LOGGER.debug("Error in configuration parameters for id2, the lenght is incorrect.")
@@ -385,7 +385,7 @@ def set_intensity(num):
     return "01"+bytearray(struct.pack('<i', num)[:1]).hex()
 
 def get_intensity(data):
-    if data is not None:
+    if data:
         sequence = data[12:20]
         deviceID = data[26:34]
         status = data[20:22]
@@ -397,6 +397,7 @@ def get_intensity(data):
             return int(float.fromhex(tc2))
     else:
         _LOGGER.debug("No intensity received.")
+        return None
 
 def get_data_push(data): #will be used to send data pushed by GT125 when light is turned on or off directly to HA device
     deviceID = data[26:34]
