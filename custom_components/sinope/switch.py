@@ -20,6 +20,7 @@ from . import (
 )
 
 from homeassistant.components.switch import (
+    SwitchDeviceClass,
     SwitchEntity,
 )
 
@@ -45,22 +46,17 @@ from homeassistant.const import (
 from datetime import timedelta
 from homeassistant.helpers.event import track_time_interval
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
-from homeassistant.components.sensor import SensorDeviceClass
 
 from .const import (
     DOMAIN,
     ATTR_EVENT_TIMER,
     ATTR_KEYPAD_LOCK,
-    SUPPORT_EVENT_TIMER,
-    SUPPORT_KEYPAD_LOCK,
     SERVICE_SET_SWITCH_EVENT_TIMER,
     SERVICE_SET_SWITCH_KEYPAD_LOCK,
     SERVICE_SET_SWITCH_BASIC_DATA,
 )
 
 _LOGGER = logging.getLogger(__name__)
-
-SUPPORT_FLAGS = (SUPPORT_KEYPAD_LOCK, SUPPORT_EVENT_TIMER)
 
 DEFAULT_NAME = 'sinope'
 DATA_DOMAIN = 'data_' + DOMAIN
@@ -113,7 +109,7 @@ async def async_setup_platform(
     async with aiofiles.open(CONF_file) as f:
         async for line in f:
             dev_list.append(json.loads(line))         
-    await f.close()
+
     i = 2
     tot = len(dev_list)
     entities = []
@@ -135,7 +131,7 @@ async def async_setup_platform(
         async with aiofiles.open(CONF_file_2) as g:
             async for line in g:
                 dev_list_2.append(json.loads(line))         
-        await g.close()
+
         i = 2
         tot2 = len(dev_list_2)
         for a in dev_list_2:
@@ -152,21 +148,8 @@ async def async_setup_platform(
 
     async_add_entities(entities)
 
-    async def _refresh_entities_initially() -> None:
-        """Refresh entities one by one after startup, without blocking setup."""
-        for entity in entities:
-            if hass.is_stopping:
-                return
-            try:
-                await entity.async_device_update()
-                entity.async_write_ha_state()
-            except Exception:  # noqa: BLE001 - one bad device must not abort the sweep
-                _LOGGER.warning("Initial refresh failed for %s", entity.name)
-
-    hass.async_create_task(_refresh_entities_initially())
-
     def set_switch_keypad_lock_service(service):
-        """ lock/unlock keypad device"""
+        """Lock/unlock keypad device."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for power in entities:
@@ -177,7 +160,7 @@ async def async_setup_platform(
                 break
 
     def set_switch_event_timer_service(service):
-        """ set event timer lenght"""
+        """Set event timer lenght."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for power in entities:
@@ -188,7 +171,7 @@ async def async_setup_platform(
                 break
 
     def set_switch_basic_data_service(service):
-        """Set to outside or setpoint temperature display"""
+        """Set to outside or setpoint temperature display."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for power in entities:
@@ -239,6 +222,12 @@ class SinopeSwitch(SwitchEntity):
         self._keypad = "Unlocked"
         _LOGGER.debug("Setting up %s: %s", self._name, self._id)
 
+    async def async_added_to_hass(self) -> None:
+        """Run when entity about to be added to hass."""
+        await super().async_added_to_hass()
+        _LOGGER.debug("Entity %s (%s) added to HA, scheduling initial refresh", self._name, self._id)
+        self.async_schedule_update_ha_state(force_refresh=True)
+
     def update(self):
         """Get the latest data from Sinope and update the state."""
         start = time.time()
@@ -278,22 +267,17 @@ class SinopeSwitch(SwitchEntity):
     @property
     def device_class(self):
         """Return HA device class."""
-        return SensorDeviceClass.POWER
+        return SwitchDeviceClass.SWITCH
 
     @property
     def name(self):
         """Return the name of the switch."""
         return self._name
 
-    @property
-    def supported_features(self):
-        """Return the list of supported features."""
-        return SUPPORT_FLAGS
-
     @property  
     def is_on(self):
         """Return current operation i.e. ON, OFF """
-        return self._brightness != 0
+        return bool(self._brightness)
 
     def turn_on(self, **kwargs):
         """Turn the device on."""
