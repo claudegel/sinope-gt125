@@ -55,7 +55,6 @@ from homeassistant.core import (
 
 from homeassistant.helpers.event import track_time_interval
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
-from homeassistant.components.sensor import SensorDeviceClass
 
 from homeassistant.helpers import (
     entity_platform,
@@ -95,9 +94,6 @@ SUPPORT_FLAGS = (
     | ClimateEntityFeature.PRESET_MODE
     | ClimateEntityFeature.TURN_OFF
     | ClimateEntityFeature.TURN_ON
-    | SUPPORT_OUTSIDE_TEMPERATURE
-    | SUPPORT_KEYPAD_LOCK
-    | SUPPORT_SECOND_DISPLAY
 )
 
 DEFAULT_NAME = "sinope"
@@ -210,7 +206,7 @@ async def async_setup_platform(
     async with aiofiles.open(CONF_file) as f:
         async for line in f:
             dev_list.append(json.loads(line))         
-    await f.close()
+
     i = 2
     tot = len(dev_list)
     entities = []
@@ -232,7 +228,7 @@ async def async_setup_platform(
         async with aiofiles.open(CONF_file_2) as g:
             async for line in g:
                 dev_list_2.append(json.loads(line))
-        await g.close()
+
         i = 2
         tot2 = len(dev_list_2)
         for a in dev_list_2:
@@ -249,35 +245,19 @@ async def async_setup_platform(
 
     async_add_entities(entities)
 
-    async def _refresh_entities_initially() -> None:
-        """Refresh entities one by one after startup, without blocking setup."""
-        for entity in entities:
-            if hass.is_stopping:
-                return
-            try:
-                await entity.async_device_update()
-                entity.async_write_ha_state()
-            except Exception:  # noqa: BLE001 - one bad device must not abort the sweep
-                _LOGGER.warning("Initial refresh failed for %s", entity.name)
-
-    hass.async_create_task(_refresh_entities_initially())
-
     def set_outside_temperature_service(service):
-        """ send local outside temperature to thermostats"""
+        """Send local outside temperature to thermostats."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for thermostat in entities:
-            if thermostat.entity_id == entity_id:
-                dev_id = thermostat.unique_id
-            else:
-                dev_id = entity_id
-            value = {"id": dev_id, "temperature": service.data[ATTR_OUTSIDE_TEMPERATURE]}
-            thermostat.set_outside_temperature(value)
-            thermostat.schedule_update_ha_state(True)
-            break
+            if thermostat.entity_id == entity_id or thermostat.unique_id == entity_id:
+                value = {"id": thermostat.unique_id, "temperature": service.data[ATTR_OUTSIDE_TEMPERATURE]}
+                thermostat.set_outside_temperature(value)
+                thermostat.schedule_update_ha_state(True)
+                break
 
     def set_min_setpoint_service(service):
-        """ send local outside temperature to thermostats"""
+        """Send command to set new minimum setpoint temperature."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for thermostat in entities:
@@ -288,7 +268,7 @@ async def async_setup_platform(
                 break
 
     def set_max_setpoint_service(service):
-        """ send local outside temperature to thermostats"""
+        """Send command to set new maximum setpoint temperature."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for thermostat in entities:
@@ -299,7 +279,7 @@ async def async_setup_platform(
                 break
 
     def set_climate_keypad_lock_service(service):
-        """ lock/unlock keypad device"""
+        """Lock/unlock keypad device."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for thermostat in entities:
@@ -310,7 +290,7 @@ async def async_setup_platform(
                 break
 
     def set_second_display_service(service):
-        """Set to outside or setpoint temperature device second display"""
+        """Set to outside or setpoint temperature device second display."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for thermostat in entities:
@@ -321,7 +301,7 @@ async def async_setup_platform(
                 break
 
     def set_backlight_state_service(service):
-        """Set to outside or setpoint temperature display"""
+        """Set backlight state, 0 = full intensity, 1 = variable intensity when idle, 2 = off when idle, 3 = always variable intensity."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for thermostat in entities:
@@ -332,7 +312,7 @@ async def async_setup_platform(
                 break
 
     def set_backlight_idle_service(service):
-        """Set to outside or setpoint temperature display"""
+        """Set backlight intensity when idle, 0 off to 100 ful."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for thermostat in entities:
@@ -343,7 +323,7 @@ async def async_setup_platform(
                 break
 
     def set_climate_basic_data_service(service):
-        """Set to outside or setpoint temperature display"""
+        """Send command to set date, tine,sunset and sunrise data."""
         entity_id = service.data[ATTR_ENTITY_ID]
         value = {}
         for thermostat in entities:
@@ -413,7 +393,7 @@ class SinopeThermostat(ClimateEntity):
     """Implementation of a Sinope thermostat."""
 
     _enable_turn_on_off_backwards_compatibility = False
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
 
     def __init__(self, data, device_id, name, device_type, server):
         """Initialize."""
@@ -424,8 +404,8 @@ class SinopeThermostat(ClimateEntity):
         self._id = device_id
         self._wattage = None
         self._wattage_override = None
-        self._min_temp = None
-        self._max_temp = None
+        self._min_temp = 5.0
+        self._max_temp = 30.0
         self._target_temp = None
         self._target_temp_before = None
         self._cur_temp = None
@@ -441,6 +421,12 @@ class SinopeThermostat(ClimateEntity):
         self._backlight_idle = None
         self._backlight_state = None
         _LOGGER.debug("Setting up %s: %s", self._name, self._id)
+
+    async def async_added_to_hass(self) -> None:
+        """Run when entity about to be added to hass."""
+        await super().async_added_to_hass()
+        _LOGGER.debug("Entity %s (%s) added to HA, scheduling initial refresh", self._name, self._id)
+        self.async_schedule_update_ha_state(force_refresh=True)
 
     def update(self):
         """Get the latest data from Sinope and update the state."""
@@ -497,11 +483,6 @@ class SinopeThermostat(ClimateEntity):
         return self._id
 
     @property
-    def device_class(self):
-        """Return HA device class."""
-        return SensorDeviceClass.TEMPERATURE
-
-    @property
     def name(self):
         """Return the name of the thermostat."""
         return self._name
@@ -530,22 +511,12 @@ class SinopeThermostat(ClimateEntity):
     @property
     def min_temp(self) -> float:
         """Return the min temperature."""
-        return self._min_temp
+        return self._min_temp if self._min_temp is not None else 5.0
 
     @property
     def max_temp(self) -> float:
         """Return the max temperature."""
-        return self._max_temp
-
-    @property
-    def temperature_unit(self):
-        """Return the unit of measurement."""
-        return UnitOfTemperature.CELSIUS
-
-    @property
-    def unit_of_measurement(self):
-        """Return the unit of measurement."""
-        return UnitOfTemperature.CELSIUS
+        return self._max_temp if self._max_temp is not None else 30.0
 
     @property
     def keypad(self):
@@ -584,12 +555,12 @@ class SinopeThermostat(ClimateEntity):
         return SUPPORTED_HVAC_MODES
 
     @property
-    def current_temperature(self) -> float:
+    def native_current_temperature(self) -> float:
         """Return the current temperature."""
         return self._cur_temp
 
     @property
-    def target_temperature(self) -> float:
+    def native_target_temperature(self) -> float:
         """Return the temperature we try to reach."""
         return self._target_temp
 
@@ -755,7 +726,7 @@ class SinopeThermostat(ClimateEntity):
             state_name = "Off idle"
         else:
             state_name = "Always Variable"
-        self._client.set_backlight_idle(
+        self._client.set_backlight_state(
             self._server, entity, state)
         self._backlight_state = state_name
 
@@ -769,30 +740,33 @@ class SinopeThermostat(ClimateEntity):
         self._client.send_time(self._server, self._id)
         if hvac_mode == HVACMode.OFF:
             self._client.set_mode(self._server, self._id, self._type, SINOPE_MODE_OFF)
+            self._operation_mode = SINOPE_MODE_OFF
         elif hvac_mode == HVACMode.HEAT:
             self._client.set_mode(self._server, self._id, self._type, SINOPE_MODE_MANUAL)
+            self._operation_mode = SINOPE_MODE_MANUAL
         elif hvac_mode == HVACMode.AUTO:
             self._client.set_mode(self._server, self._id, self._type, SINOPE_MODE_AUTO)
+            self._operation_mode = SINOPE_MODE_AUTO
         else:
             _LOGGER.error("Unable to set hvac mode: %s.", hvac_mode)
-        self._operation_mode = hvac_mode
 
     def set_preset_mode(self, preset_mode):
         """Activate a preset."""
         if preset_mode == self.preset_mode:
             return
         if preset_mode == PRESET_AWAY:
-            """Set away mode on device, away_on = 2 away_off =0"""
+            """Set away mode on device, away_on = 2 away_off = 0"""
             self._client.set_away_mode(self._server, self._id, 2)
+            self._operation_mode = SINOPE_MODE_AWAY
         elif preset_mode == PRESET_BYPASS:
             if self._operation_mode in SINOPE_BYPASSABLE_MODES:
-                self._client.set_away_mode(self._server, self._id, 0)      
-                self._client.set_mode(self._server, self._id, self._type, self._operation_mode | 
-                SINOPE_BYPASS_FLAG)
+                self._client.set_away_mode(self._server, self._id, 0)
+                new_mode = self._operation_mode | SINOPE_BYPASS_FLAG
+                self._client.set_mode(self._server, self._id, self._type, new_mode)
+                self._operation_mode = new_mode
         elif preset_mode == PRESET_NONE:
             # Re-apply current hvac_mode without any preset
             self._client.set_away_mode(self._server, self._id, 0)
             self.set_hvac_mode(self.hvac_mode)
         else:
             _LOGGER.error("Unable to set preset mode: %s.", preset_mode)
-        self._operation_mode = preset_mode
